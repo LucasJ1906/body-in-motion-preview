@@ -1,0 +1,15 @@
+{
+  "name": "Atlas du corps en mouvement · Body in Motion Atlas",
+  "short_name": "Corps en mouvement",
+  "description": "Explore ton corps, vois les muscles travailler, fais le mouvement, ressens-le. / Explore your body, watch muscles work, do the movement, feel it.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef2f3",
+  "theme_color": "#0c6f7d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

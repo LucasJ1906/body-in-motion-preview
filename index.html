@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c6f7d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Atlas du corps en mouvement · Body in Motion Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root{
+  --ui-scale:1;
+  --bg:#eef2f3; --panel:#ffffff; --stage:#f7fafa; --fg:#14232a; --muted:#5a6d75; --line:#d3dde0;
+  --accent:#0c6f7d; --accent-fg:#ffffff; --accent-soft:#d9eef1;
+  --display:"Space Grotesk","Segoe UI",system-ui,sans-serif; --body:"Inter","Segoe UI",system-ui,sans-serif;
+}
+body.tv{ --ui-scale:1.8 }
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0c1417; --panel:#142025; --stage:#0f1a1e; --fg:#e4eef1; --muted:#93a8b0; --line:#28393f;
+  --accent:#4fc3d1; --accent-fg:#06262b; --accent-soft:#143a41; color-scheme:dark } }
+*{box-sizing:border-box}
+html{font-size:calc(14px * var(--ui-scale))}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);line-height:1.45;margin:0;
+  padding:calc(10px*var(--ui-scale)) calc(14px*var(--ui-scale)) calc(20px*var(--ui-scale));
+  padding-left:max(calc(14px*var(--ui-scale)),env(safe-area-inset-left,0px));padding-right:max(calc(14px*var(--ui-scale)),env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:1.5rem;margin:0}
+h2{font-family:var(--display);font-size:1.15rem;margin:0 0 .5em}
+#topbar{display:flex;gap:.6em;align-items:center;flex-wrap:wrap;margin-bottom:.7em}
+#topbar .spacer{flex:1}
+#app{display:grid;grid-template-columns:minmax(300px,1.2fr) minmax(300px,1fr);gap:calc(14px*var(--ui-scale));align-items:start}
+#stage3d{background:var(--stage);border:1px solid var(--line);border-radius:12px;height:min(78vh,900px);position:sticky;top:10px}
+#stage3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;border-radius:12px}
+#panel section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:calc(14px*var(--ui-scale))}
+#panel .box{margin-top:.8em}
+.chips{display:flex;flex-wrap:wrap;gap:.45em}
+.chip{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;
+  padding:calc(7px*var(--ui-scale)) calc(12px*var(--ui-scale));font:inherit;cursor:pointer;min-height:44px}
+.chip.big{font-size:1.05rem;padding:calc(10px*var(--ui-scale)) calc(16px*var(--ui-scale))}
+.chip.on,.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.chip.sm{font-size:.85rem;min-height:0;padding:.2em .6em}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;
+  padding:calc(9px*var(--ui-scale)) calc(14px*var(--ui-scale));font:inherit;font-weight:600;cursor:pointer;min-height:48px;min-width:48px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.big{font-size:1.1rem;padding:calc(14px*var(--ui-scale)) calc(22px*var(--ui-scale));width:100%}
+.row{display:flex;gap:.5em;flex-wrap:wrap;margin:.7em 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;width:max-content}
+.seg button{border:0;background:transparent;color:var(--fg);padding:calc(8px*var(--ui-scale)) calc(14px*var(--ui-scale));font:inherit;cursor:pointer;min-height:44px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.lay{display:flex;align-items:center;gap:.5em;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:.5em .7em;font:inherit;cursor:pointer;width:100%;text-align:left;margin-bottom:.3em}
+.sw{width:.9em;height:.9em;border-radius:3px;flex:none;border:1px solid var(--line)}
+.tag{display:inline-block;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);border-radius:4px;padding:.1em .5em;color:var(--muted);margin-left:.4em}
+.note{color:var(--muted);font-size:.85rem}
+.cues{margin:.4em 0;padding-left:1.2em}
+.cues li{margin:.25em 0}
+.repcount{font-family:var(--display);font-size:3rem;font-weight:600;text-align:center;margin:.3em 0}
+.legend{display:flex;align-items:center;gap:.6em;margin:.6em 0;font-size:.8rem;color:var(--muted)}
+.legend .grad{flex:1;height:.7em;border-radius:4px;background:linear-gradient(90deg,#233,#ef4444)}
+.stat b{font-family:var(--display);font-size:1.6rem;display:block}
+.insight{background:var(--accent-soft);border-radius:8px;padding:.7em .9em}
+.selname{font-family:var(--display);font-size:1.2rem}
+.camwrap{position:relative;width:100%;max-width:340px;margin:.5em 0}
+.camwrap video{width:100%;border-radius:10px;display:block;transform:scaleX(-1);background:#000}
+.camwrap canvas.skel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.f{display:block;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:.8em 0 .3em}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+body.tv button:focus-visible{outline-width:5px}
+#noGL{padding:1em}
+/* phone: single column, stage pinned on top */
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  #stage3d{position:sticky;top:0;z-index:5;height:34vh;min-height:240px}
+  #panel section{position:relative;z-index:1}
+}
+@media (pointer:coarse){ .chip,.btn{min-height:56px} }
+</style>
+</head>
+<body>
+<header id="topbar">
+  <h1 id="appTitle">Atlas du corps en mouvement</h1>
+  <span class="spacer"></span>
+  <button class="btn" id="langBtn" type="button">EN</button>
+  <button class="btn" id="tvBtn" type="button">TV</button>
+  <button class="btn" id="castBtn" type="button">⇪ TV</button>
+</header>
+<nav class="chips" style="margin-bottom:.7em">
+  <button class="chip sm" data-nav="home" type="button">⌂</button>
+  <button class="chip sm" data-nav="explore" type="button">🧭</button>
+  <button class="chip sm" data-nav="routines" type="button">📋</button>
+  <button class="chip sm" data-nav="progress" type="button">📈</button>
+</nav>
+<main id="app">
+  <div id="stage3d" aria-label="3D body"></div>
+  <div id="panel">
+    <p id="noGL" class="note" hidden></p>
+    <section data-step="home"></section>
+    <section data-step="explore" hidden>
+      <h2 data-i18n="explore"></h2>
+      <div id="chainList" class="chips" style="flex-direction:column;align-items:stretch"></div>
+      <div class="box" id="infoCard"></div>
+      <p class="note" data-i18n="tapBody"></p>
+    </section>
+    <section data-step="watch" hidden></section>
+    <section data-step="do" hidden></section>
+    <section data-step="feel" hidden></section>
+    <section data-step="progress" hidden></section>
+    <section data-step="routines" hidden></section>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="body3d.js"></script>
+<script src="muscles.js"></script>
+<script src="chains.js"></script>
+<script src="exercises.js"></script>
+<script src="rig.js"></script>
+<script src="i18n.js"></script>
+<script src="rig3d.js"></script>
+<script src="pose.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
